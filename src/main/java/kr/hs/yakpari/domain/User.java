@@ -2,8 +2,6 @@ package kr.hs.yakpari.domain;
 
 import jakarta.persistence.*;
 
-import java.time.LocalDateTime;
-
 @Entity
 @Table(name = "user")
 public class User extends BaseEntity{
