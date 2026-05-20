@@ -1,8 +1,10 @@
 package kr.hs.yakpari.domain;
 
 import jakarta.persistence.*;
+import lombok.Getter;
 
 @Entity
+@Getter
 @Table(name = "user")
 public class User extends BaseEntity{
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)

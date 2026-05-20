@@ -1,0 +1,11 @@
+spring:
+  application:
+    name: yakpari
+
+
+
+jwt:
+  issuer: socury1104@gmail.com
+  secret_key:
+  access_expiration_minutes: 30 # 30?
+  refresh_expiration_days: 14 # 14?
