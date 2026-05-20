@@ -1,10 +1,13 @@
 package kr.hs.yakpari.domain;
 
 import jakarta.persistence.*;
-
-import java.time.LocalDateTime;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 @Entity
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class RefreshToken extends BaseEntity{
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -16,5 +19,13 @@ public class RefreshToken extends BaseEntity{
     @Column(nullable = false)
     private String token;
 
-    private LocalDateTime expiresAt;
+    public RefreshToken(User user, String token) {
+        this.user = user;
+        this.token = token;
+    }
+
+    public RefreshToken update(String token) {
+        this.token = token;
+        return this;
+    }
 }
