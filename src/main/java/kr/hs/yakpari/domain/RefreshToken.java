@@ -17,15 +17,15 @@ public class RefreshToken extends BaseEntity{
     private User user;
 
     @Column(nullable = false)
-    private String token;
+    private String refreshToken;
 
-    public RefreshToken(User user, String token) {
+    public RefreshToken(User user, String refreshToken) {
         this.user = user;
-        this.token = token;
+        this.refreshToken = refreshToken;
     }
 
-    public RefreshToken update(String token) {
-        this.token = token;
+    public RefreshToken update(String newRefreshToken) {
+        this.refreshToken = newRefreshToken;
         return this;
     }
 }

@@ -9,6 +9,7 @@ import kr.hs.yakpari.dto.SignUpRequest;
 import kr.hs.yakpari.dto.UserResponse;
 import kr.hs.yakpari.service.AuthService;
 import kr.hs.yakpari.service.UserService;
+import kr.hs.yakpari.util.CookieUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
