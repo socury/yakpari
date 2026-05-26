@@ -23,6 +23,7 @@ public enum ErrorCode {
 
     MEDICATION_NOT_FOUND(HttpStatus.NOT_FOUND, "M001", "의약품 정보를 찾을 수 없습니다."),
     DUPLICATE_MEDICATION(HttpStatus.CONFLICT, "M002", "이미 등록된 복약 정보입니다."),
+    MY_MEDICATION_NOT_FOUND(HttpStatus.NOT_FOUND, "M003", "복약 정보를 찾을 수 없습니다."),
 
     EXTERNAL_API_ERROR(HttpStatus.BAD_GATEWAY, "E001", "외부 API 호출에 실패했습니다."),
     EXTERNAL_API_TIMEOUT(HttpStatus.GATEWAY_TIMEOUT, "E002", "외부 API 응답 시간이 초과되었습니다.");

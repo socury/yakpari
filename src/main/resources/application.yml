@@ -2,10 +2,33 @@ spring:
   application:
     name: yakpari
 
+  jpa:
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+    defer-datasource-initialization: true
 
+  datasource:
+    url: jdbc:h2:mem:testdb
+    username: sa
+
+  h2:
+    console:
+      enabled: true
 
 jwt:
   issuer: socury1104@gmail.com
-  secret_key:
-  access_expiration_minutes: 30 # 30?
-  refresh_expiration_days: 14 # 14?
+  secret_key: ${JWT_SECRET_KEY}
+  access_expiration_minutes: 30
+  refresh_expiration_days: 14
+
+openapi:
+  drug:
+    base-url: https://apis.data.go.kr/1471000/DrbEasyDrugInfoService
+    service-key: ${DRUG_API_KEY}
+    timeout-ms: 5000
+  dur:
+    base-url: https://apis.data.go.kr/1471000/DURPrdlstInfoService03
+    service-key: ${DUR_API_KEY}
+    timeout-ms: 5000
