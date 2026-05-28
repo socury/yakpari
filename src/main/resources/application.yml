@@ -33,7 +33,7 @@ openapi:
     service-key: ${DUR_API_KEY}
     timeout-ms: 5000
   permission:
-    base-url: https://apis.data.go.kr/1471000/DrugPrdtPrmsnInfoService06
+    base-url: https://apis.data.go.kr/1471000/DrugPrdtPrmsnInfoService07
     service-key: ${PERMISSION_API_KEY}
     timeout-ms: 5000
 

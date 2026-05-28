@@ -38,11 +38,11 @@ public class PermissionApiClient {
         return items.isEmpty() ? null : items.get(0);
     }
 
-    @CircuitBreaker(name = "permissionApi", fallbackMethod = "ingredientFallback")
+    @CircuitBreaker(name = "permissionApi", fallbackMethod = "atcFallback")
     @Retry(name = "permissionApi")
-    public List<PermissionApiResponse.PermissionItem> findByIngredient(String mainIngredient, int numOfRows) {
+    public List<PermissionApiResponse.PermissionItem> findByAtcCode(String atcCode, int numOfRows) {
         return call(builder -> builder
-                .queryParam("main_ingr", mainIngredient)
+                .queryParam("atc_code", atcCode)
                 .queryParam("numOfRows", numOfRows));
     }
 
@@ -51,14 +51,14 @@ public class PermissionApiClient {
         return null;
     }
 
-    private List<PermissionApiResponse.PermissionItem> ingredientFallback(String mainIngredient, int numOfRows, Throwable t) {
-        log.warn("허가정보 API 호출 실패 (ingredient={}): {}", mainIngredient, t.getMessage());
+    private List<PermissionApiResponse.PermissionItem> atcFallback(String atcCode, int numOfRows, Throwable t) {
+        log.warn("허가정보 API 호출 실패 (atcCode={}): {}", atcCode, t.getMessage());
         return Collections.emptyList();
     }
 
     private List<PermissionApiResponse.PermissionItem> call(java.util.function.Consumer<UriComponentsBuilder> custom) {
         UriComponentsBuilder builder = UriComponentsBuilder
-                .fromUriString(properties.getPermission().getBaseUrl() + "/getDrugPrdtPrmsnDtlInq05")
+                .fromUriString(properties.getPermission().getBaseUrl() + "/getDrugPrdtPrmsnDtlInq06")
                 .queryParam("serviceKey", properties.getPermission().getServiceKey())
                 .queryParam("type", "json")
                 .queryParam("pageNo", 1)

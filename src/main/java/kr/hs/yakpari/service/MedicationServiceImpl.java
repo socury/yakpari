@@ -124,14 +124,10 @@ public class MedicationServiceImpl implements MedicationService {
             throw new BusinessException(ErrorCode.MEDICATION_NOT_FOUND);
         }
 
-        String ingredient = origin.getMainIngredient();
-        if (ingredient == null || ingredient.isBlank()) {
-            ingredient = origin.getMainIngredientEng();
-        }
-
-        List<MedicationAlternative> alternatives = ingredient == null || ingredient.isBlank()
+        String atcCode = origin.getAtcCode();
+        List<MedicationAlternative> alternatives = atcCode == null || atcCode.isBlank()
                 ? List.of()
-                : permissionApiClient.findByIngredient(ingredient, 20).stream()
+                : permissionApiClient.findByAtcCode(atcCode, 50).stream()
                 .filter(item -> !itemSeq.equals(item.getItemSeq()))
                 .map(item -> MedicationAlternative.builder()
                         .itemSeq(item.getItemSeq())
@@ -144,7 +140,7 @@ public class MedicationServiceImpl implements MedicationService {
         return AlternativesResponse.builder()
                 .itemSeq(origin.getItemSeq())
                 .itemName(origin.getItemName())
-                .mainIngredient(ingredient)
+                .mainIngredient(origin.getMainIngredient())
                 .alternatives(alternatives)
                 .build();
     }

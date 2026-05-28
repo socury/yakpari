@@ -17,7 +17,7 @@ public class TokenServiceImpl implements TokenService {
     private final JwtProperties jwtProperties;
     @Override
     public String createNewAccessToken(String refreshToken) throws Exception {
-        if (tokenProvider.validToken(refreshToken)) {
+        if (!tokenProvider.validToken(refreshToken)) {
             throw new IllegalAccessException("유효하지 않은 토큰");
         }
 
