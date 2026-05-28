@@ -1,5 +1,7 @@
 package kr.hs.yakpari.client;
 
+import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
+import io.github.resilience4j.retry.annotation.Retry;
 import kr.hs.yakpari.common.exception.BusinessException;
 import kr.hs.yakpari.common.exception.ErrorCode;
 import kr.hs.yakpari.config.openapi.OpenApiProperties;
@@ -29,12 +31,21 @@ public class DurApiClient {
         this.properties = properties;
     }
 
+    @CircuitBreaker(name = "durApi", fallbackMethod = "fallback")
+    @Retry(name = "durApi")
     public List<DurApiResponse.DurItem> getTabooList(String itemSeq) {
         return call("/getUsjntTabooInfoList03", itemSeq);
     }
 
+    @CircuitBreaker(name = "durApi", fallbackMethod = "fallback")
+    @Retry(name = "durApi")
     public List<DurApiResponse.DurItem> getDuplicateEffectList(String itemSeq) {
         return call("/getEfcyDplctInfoList03", itemSeq);
+    }
+
+    private List<DurApiResponse.DurItem> fallback(String itemSeq, Throwable t) {
+        log.warn("DUR API 호출 실패, 빈 결과 반환 (itemSeq={}): {}", itemSeq, t.getMessage());
+        return Collections.emptyList();
     }
 
     private List<DurApiResponse.DurItem> call(String path, String itemSeq) {

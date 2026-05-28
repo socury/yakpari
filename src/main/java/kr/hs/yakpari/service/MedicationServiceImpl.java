@@ -2,6 +2,7 @@ package kr.hs.yakpari.service;
 
 import kr.hs.yakpari.client.DrugApiClient;
 import kr.hs.yakpari.client.PermissionApiClient;
+import kr.hs.yakpari.service.medication.KeywordCorrector;
 import kr.hs.yakpari.common.exception.BusinessException;
 import kr.hs.yakpari.common.exception.ErrorCode;
 import kr.hs.yakpari.domain.SearchLog;
@@ -25,6 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 
 @Slf4j
 @Service
@@ -35,6 +37,7 @@ public class MedicationServiceImpl implements MedicationService {
     private final PermissionApiClient permissionApiClient;
     private final SearchLogRepository searchLogRepository;
     private final UserRepository userRepository;
+    private final KeywordCorrector keywordCorrector;
 
     @Override
     @Transactional
@@ -43,8 +46,24 @@ public class MedicationServiceImpl implements MedicationService {
             throw new BusinessException(ErrorCode.INVALID_INPUT, "검색어를 입력해주세요.");
         }
 
-        DrugApiResponse response = drugApiClient.searchByName(keyword.trim(), pageNo, numOfRows);
+        String trimmed = keyword.trim();
+        DrugApiResponse response = drugApiClient.searchByName(trimmed, pageNo, numOfRows);
         DrugApiResponse.Body body = response.getBody();
+
+        boolean corrected = false;
+        String correctedKeyword = null;
+        int totalCount = body == null || body.getTotalCount() == null ? 0 : body.getTotalCount();
+
+        if (totalCount == 0) {
+            Optional<String> suggestion = keywordCorrector.correct(trimmed);
+            if (suggestion.isPresent()) {
+                correctedKeyword = suggestion.get();
+                corrected = true;
+                response = drugApiClient.searchByName(correctedKeyword, pageNo, numOfRows);
+                body = response.getBody();
+                totalCount = body == null || body.getTotalCount() == null ? 0 : body.getTotalCount();
+            }
+        }
 
         List<MedicationSummary> items = body == null || body.getItems() == null
                 ? Collections.emptyList()
@@ -59,19 +78,19 @@ public class MedicationServiceImpl implements MedicationService {
                     : null;
             searchLogRepository.save(SearchLog.builder()
                     .user(user)
-                    .keyword(keyword)
-                    .corrected(false)
-                    .correctedKeyword(null)
+                    .keyword(trimmed)
+                    .corrected(corrected)
+                    .correctedKeyword(correctedKeyword)
                     .build());
         } catch (Exception e) {
             log.warn("검색 로그 저장 실패: {}", e.getMessage());
         }
 
         return MedicationSearchResponse.builder()
-                .keyword(keyword)
-                .corrected(false)
-                .correctedKeyword(null)
-                .totalCount(body == null || body.getTotalCount() == null ? 0 : body.getTotalCount())
+                .keyword(trimmed)
+                .corrected(corrected)
+                .correctedKeyword(correctedKeyword)
+                .totalCount(totalCount)
                 .pageNo(body == null || body.getPageNo() == null ? pageNo : body.getPageNo())
                 .numOfRows(body == null || body.getNumOfRows() == null ? numOfRows : body.getNumOfRows())
                 .items(items)

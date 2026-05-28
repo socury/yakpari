@@ -1,5 +1,7 @@
 package kr.hs.yakpari.client;
 
+import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
+import io.github.resilience4j.retry.annotation.Retry;
 import kr.hs.yakpari.common.exception.BusinessException;
 import kr.hs.yakpari.common.exception.ErrorCode;
 import kr.hs.yakpari.config.openapi.OpenApiProperties;
@@ -29,15 +31,29 @@ public class PermissionApiClient {
         this.properties = properties;
     }
 
+    @CircuitBreaker(name = "permissionApi", fallbackMethod = "itemSeqFallback")
+    @Retry(name = "permissionApi")
     public PermissionApiResponse.PermissionItem findByItemSeq(String itemSeq) {
         List<PermissionApiResponse.PermissionItem> items = call(builder -> builder.queryParam("item_seq", itemSeq));
         return items.isEmpty() ? null : items.get(0);
     }
 
+    @CircuitBreaker(name = "permissionApi", fallbackMethod = "ingredientFallback")
+    @Retry(name = "permissionApi")
     public List<PermissionApiResponse.PermissionItem> findByIngredient(String mainIngredient, int numOfRows) {
         return call(builder -> builder
                 .queryParam("main_ingr", mainIngredient)
                 .queryParam("numOfRows", numOfRows));
+    }
+
+    private PermissionApiResponse.PermissionItem itemSeqFallback(String itemSeq, Throwable t) {
+        log.warn("허가정보 API 호출 실패 (itemSeq={}): {}", itemSeq, t.getMessage());
+        return null;
+    }
+
+    private List<PermissionApiResponse.PermissionItem> ingredientFallback(String mainIngredient, int numOfRows, Throwable t) {
+        log.warn("허가정보 API 호출 실패 (ingredient={}): {}", mainIngredient, t.getMessage());
+        return Collections.emptyList();
     }
 
     private List<PermissionApiResponse.PermissionItem> call(java.util.function.Consumer<UriComponentsBuilder> custom) {

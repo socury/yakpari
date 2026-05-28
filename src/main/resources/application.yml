@@ -36,3 +36,31 @@ openapi:
     base-url: https://apis.data.go.kr/1471000/DrugPrdtPrmsnInfoService06
     service-key: ${PERMISSION_API_KEY}
     timeout-ms: 5000
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      drugApi:
+        sliding-window-size: 10
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 30s
+        permitted-number-of-calls-in-half-open-state: 3
+      durApi:
+        sliding-window-size: 10
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 30s
+      permissionApi:
+        sliding-window-size: 10
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 30s
+  retry:
+    instances:
+      drugApi:
+        max-attempts: 3
+        wait-duration: 500ms
+      durApi:
+        max-attempts: 3
+        wait-duration: 500ms
+      permissionApi:
+        max-attempts: 3
+        wait-duration: 500ms
