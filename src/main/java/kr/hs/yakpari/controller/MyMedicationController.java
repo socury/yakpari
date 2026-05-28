@@ -3,7 +3,9 @@ package kr.hs.yakpari.controller;
 import kr.hs.yakpari.common.response.ApiResponse;
 import kr.hs.yakpari.dto.MyMedicationRequest;
 import kr.hs.yakpari.dto.MyMedicationResponse;
+import kr.hs.yakpari.dto.SafetyCheckResponse;
 import kr.hs.yakpari.service.MyMedicationService;
+import kr.hs.yakpari.service.SafetyCheckService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -17,6 +19,7 @@ import java.util.List;
 public class MyMedicationController {
 
     private final MyMedicationService myMedicationService;
+    private final SafetyCheckService safetyCheckService;
 
     @PostMapping
     public ApiResponse<MyMedicationResponse> add(
@@ -45,5 +48,12 @@ public class MyMedicationController {
             @PathVariable Long id) {
         myMedicationService.delete(userDetails.getUsername(), id);
         return ApiResponse.success();
+    }
+
+    @GetMapping("/safety-check")
+    public ApiResponse<SafetyCheckResponse> safetyCheck(
+            @AuthenticationPrincipal UserDetails userDetails,
+            @RequestParam("itemSeq") String itemSeq) {
+        return ApiResponse.success(safetyCheckService.check(userDetails.getUsername(), itemSeq));
     }
 }
