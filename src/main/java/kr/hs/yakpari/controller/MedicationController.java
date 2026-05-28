@@ -1,6 +1,7 @@
 package kr.hs.yakpari.controller;
 
 import kr.hs.yakpari.common.response.ApiResponse;
+import kr.hs.yakpari.dto.AlternativesResponse;
 import kr.hs.yakpari.dto.MedicationDetail;
 import kr.hs.yakpari.dto.MedicationSearchResponse;
 import kr.hs.yakpari.service.MedicationService;
@@ -30,5 +31,10 @@ public class MedicationController {
     @GetMapping("/{itemSeq}")
     public ApiResponse<MedicationDetail> getDetail(@PathVariable("itemSeq") String itemSeq) {
         return ApiResponse.success(medicationService.getDetail(itemSeq));
+    }
+
+    @GetMapping("/{itemSeq}/alternatives")
+    public ApiResponse<AlternativesResponse> getAlternatives(@PathVariable("itemSeq") String itemSeq) {
+        return ApiResponse.success(medicationService.findAlternatives(itemSeq));
     }
 }

@@ -32,6 +32,12 @@ public class OpenApiClientConfig {
         return buildClient(properties.getDur());
     }
 
+    @Bean
+    @Qualifier("permissionRestClient")
+    public RestClient permissionRestClient() {
+        return buildClient(properties.getPermission());
+    }
+
     private RestClient buildClient(OpenApiProperties.Endpoint endpoint) {
         ClientHttpRequestFactorySettings settings = ClientHttpRequestFactorySettings.defaults()
                 .withConnectTimeout(Duration.ofMillis(endpoint.getTimeoutMs()))

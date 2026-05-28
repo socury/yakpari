@@ -1,14 +1,18 @@
 package kr.hs.yakpari.service;
 
 import kr.hs.yakpari.client.DrugApiClient;
+import kr.hs.yakpari.client.PermissionApiClient;
 import kr.hs.yakpari.common.exception.BusinessException;
 import kr.hs.yakpari.common.exception.ErrorCode;
 import kr.hs.yakpari.domain.SearchLog;
 import kr.hs.yakpari.domain.User;
+import kr.hs.yakpari.dto.AlternativesResponse;
 import kr.hs.yakpari.dto.DrugApiResponse;
+import kr.hs.yakpari.dto.MedicationAlternative;
 import kr.hs.yakpari.dto.MedicationDetail;
 import kr.hs.yakpari.dto.MedicationSearchResponse;
 import kr.hs.yakpari.dto.MedicationSummary;
+import kr.hs.yakpari.dto.PermissionApiResponse;
 import kr.hs.yakpari.repository.SearchLogRepository;
 import kr.hs.yakpari.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -28,6 +32,7 @@ import java.util.List;
 public class MedicationServiceImpl implements MedicationService {
 
     private final DrugApiClient drugApiClient;
+    private final PermissionApiClient permissionApiClient;
     private final SearchLogRepository searchLogRepository;
     private final UserRepository userRepository;
 
@@ -87,6 +92,42 @@ public class MedicationServiceImpl implements MedicationService {
         }
 
         return toDetail(body.getItems().get(0));
+    }
+
+    @Override
+    public AlternativesResponse findAlternatives(String itemSeq) {
+        if (itemSeq == null || itemSeq.isBlank()) {
+            throw new BusinessException(ErrorCode.INVALID_INPUT, "itemSeq가 필요합니다.");
+        }
+
+        PermissionApiResponse.PermissionItem origin = permissionApiClient.findByItemSeq(itemSeq);
+        if (origin == null) {
+            throw new BusinessException(ErrorCode.MEDICATION_NOT_FOUND);
+        }
+
+        String ingredient = origin.getMainIngredient();
+        if (ingredient == null || ingredient.isBlank()) {
+            ingredient = origin.getMainIngredientEng();
+        }
+
+        List<MedicationAlternative> alternatives = ingredient == null || ingredient.isBlank()
+                ? List.of()
+                : permissionApiClient.findByIngredient(ingredient, 20).stream()
+                .filter(item -> !itemSeq.equals(item.getItemSeq()))
+                .map(item -> MedicationAlternative.builder()
+                        .itemSeq(item.getItemSeq())
+                        .itemName(item.getItemName())
+                        .entpName(item.getEntpName())
+                        .mainIngredient(item.getMainIngredient())
+                        .build())
+                .toList();
+
+        return AlternativesResponse.builder()
+                .itemSeq(origin.getItemSeq())
+                .itemName(origin.getItemName())
+                .mainIngredient(ingredient)
+                .alternatives(alternatives)
+                .build();
     }
 
     private MedicationSummary toSummary(DrugApiResponse.DrugItem item) {

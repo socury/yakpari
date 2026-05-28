@@ -13,6 +13,7 @@ public class OpenApiProperties {
 
     private Endpoint drug = new Endpoint();
     private Endpoint dur = new Endpoint();
+    private Endpoint permission = new Endpoint();
 
     @Getter
     @Setter
