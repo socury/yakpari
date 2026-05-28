@@ -30,6 +30,7 @@ public class TokenAuthenticationFilter extends OncePerRequestFilter {
 
         if (accessToken == null || !tokenProvider.validToken(accessToken)) {
             filterChain.doFilter(request, response);
+            return;
         }
 
         Authentication authentication = tokenProvider.getAuthentication(accessToken);
