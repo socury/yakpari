@@ -19,22 +19,22 @@ spring:
 
 jwt:
   issuer: socury1104@gmail.com
-  secret_key: ${JWT_SECRET_KEY}
+  secret_key: ${JWT_SECRET_KEY:5H03vXlcikVwCnnD0b27j8UIbdDLJihAlJQ0GKxYCxA=}
   access_expiration_minutes: 30
   refresh_expiration_days: 14
 
 openapi:
   drug:
     base-url: https://apis.data.go.kr/1471000/DrbEasyDrugInfoService
-    service-key: ${DRUG_API_KEY}
+    service-key: ${DRUG_API_KEY:acd3f222782594d80fc2419dabcb61edd71d22106f2acc311b24da86577b0185}
     timeout-ms: 5000
   dur:
     base-url: https://apis.data.go.kr/1471000/DURPrdlstInfoService03
-    service-key: ${DUR_API_KEY}
+    service-key: ${DUR_API_KEY:acd3f222782594d80fc2419dabcb61edd71d22106f2acc311b24da86577b0185}
     timeout-ms: 5000
   permission:
     base-url: https://apis.data.go.kr/1471000/DrugPrdtPrmsnInfoService07
-    service-key: ${PERMISSION_API_KEY}
+    service-key: ${PERMISSION_API_KEY:acd3f222782594d80fc2419dabcb61edd71d22106f2acc311b24da86577b0185}
     timeout-ms: 5000
 
 resilience4j:
